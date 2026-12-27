@@ -7,8 +7,6 @@ SMALL_COMMIT="49dccb502c9bdfc19770e790d9b1b1af6619c8a1"
 GOLANG_COMMIT="17077f28edf4f18be1cb490253e76e7f14876459"
 PASSWALL_COMMIT="8347d3034f2ec6ef87dd1eca41a93017ae85fc4e"
 PASSWALL_PACKAGES_COMMIT="3e11c458c552aefd348232c627fd1ed9f8f08e41"
-OPENCLASH_COMMIT="c3a33c1d3407956fdf8f0e0b7c1a4c52e6ad9593"
-FRP_COMMIT="8503943074fb6ae4a06f5cacdb07b577555b0565"
 
 clone_at() {
 	local url="$1" ref="$2" destination="$3"
@@ -66,7 +64,6 @@ rm -rf feeds/small/luci-app-openclash package/openclash
 rm -rf feeds/small/sing-box
 rm -rf feeds/luci/applications/luci-app-scutclient package/frp
 git clone --depth=1 https://github.com/wykdg/luci-app-scutclient.git feeds/luci/applications/luci-app-scutclient
-clone_at https://github.com/kuoruan/openwrt-frp.git "$FRP_COMMIT" package/frp
 
 if [[ -f feeds/small/dns2tcp/Makefile ]] && ! grep -q '^PKG_USE_MIPS16[[:space:]]*:=' feeds/small/dns2tcp/Makefile; then
 	insert_first 'PKG_USE_MIPS16:=0' feeds/small/dns2tcp/Makefile
@@ -88,7 +85,6 @@ rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2sock
 rm -rf feeds/luci/applications/luci-app-passwall
 clone_at https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git "$PASSWALL_PACKAGES_COMMIT" package/passwall-packages
 clone_at https://github.com/Openwrt-Passwall/openwrt-passwall.git "$PASSWALL_COMMIT" package/passwall-luci
-clone_at https://github.com/vernesong/OpenClash.git "$OPENCLASH_COMMIT" package/openclash
 
 # ImmortalWrt 21.02 does not understand the newer PKG_BUILD_FLAGS variable.
 # Disable MIPS16 explicitly so Go's runtime/cgo MIPS assembly is assembled in
@@ -96,21 +92,6 @@ clone_at https://github.com/vernesong/OpenClash.git "$OPENCLASH_COMMIT" package/
 sing_box_makefile="package/passwall-packages/sing-box/Makefile"
 if [[ -f "$sing_box_makefile" ]] && ! grep -q '^PKG_USE_MIPS16[[:space:]]*:=' "$sing_box_makefile"; then
 	insert_first 'PKG_USE_MIPS16:=0' "$sing_box_makefile"
-fi
-
-# OpenClash calls po2lmo while preparing translations.  Declare LuCI's host
-# tool explicitly because package.mk alone does not pull in luci-base/host.
-openclash_makefile="package/openclash/luci-app-openclash/Makefile"
-if [[ -f "$openclash_makefile" ]] && ! grep -q '^PKG_BUILD_DEPENDS:=luci-base/host$' "$openclash_makefile"; then
-	tmp_file="$(mktemp)"
-	awk '
-		{ print }
-		/^PKG_VERSION:=/ && !inserted {
-			print "PKG_BUILD_DEPENDS:=luci-base/host"
-			inserted = 1
-		}
-	' "$openclash_makefile" > "$tmp_file"
-	mv "$tmp_file" "$openclash_makefile"
 fi
 
 ./scripts/feeds install -a
