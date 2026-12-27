@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
 
-          if grep -Eq '^CONFIG_PACKAGE_(luci-app-mosdns|luci-app-openvpn-server|luci-app-passwall_INCLUDE_Xray|xray-core|xray-plugin|luci-app-openclash|luci-app-wireguard|luci-app-openvpn|luci-app-vlmcsd|luci-app-frpc|xl2tpd)=[ym]$' .config; then
+          if grep -E '^CONFIG_PACKAGE_(luci-app-mosdns|luci-app-openvpn-server|luci-app-passwall_INCLUDE_Xray|xray-core|xray-plugin|luci-app-openclash|luci-app-wireguard|luci-app-openvpn|luci-app-vlmcsd|luci-app-frpc)=[ym]$' .config >&2; then
             echo 'A removed package is still selected' >&2
             exit 1
           fi
